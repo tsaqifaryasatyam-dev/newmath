@@ -1,0 +1,54 @@
+{
+  "app": "MATH!",
+  "edition": "player",
+  "buildId": "player-202612060757-2bfb",
+  "createdAt": "2026-12-06T07:57:42.980Z",
+  "bundleFileName": "MATH-Player-Complete-Bundle.zip",
+  "totalBundleBytes": 99195454,
+  "bundleSha256": "d6b318033907a4f521319d6045094af57c59100c30cc1c4a1f2f50a802d48c65",
+  "maxPartSizeBytes": 19922944,
+  "totalParts": 5,
+  "parts": [
+    {
+      "index": 1,
+      "fileName": "part-001.bin",
+      "path": "parts/part-001.bin",
+      "sizeBytes": 19922944,
+      "sha256": "10a912400c8bdffb91b7814a1d4ac7d0cae0d1d6b6681641879b15e2dc50ae0e"
+    },
+    {
+      "index": 2,
+      "fileName": "part-002.bin",
+      "path": "parts/part-002.bin",
+      "sizeBytes": 19922944,
+      "sha256": "618c22855b4ca1f1b5c12dd055fb11775fd352112cea5b719356e3e4d0774f21"
+    },
+    {
+      "index": 3,
+      "fileName": "part-003.bin",
+      "path": "parts/part-003.bin",
+      "sizeBytes": 19922944,
+      "sha256": "0ed8c27b7a77dbb0b53fecee89149de4d7bde7132d5350b663d28e64ded19e31"
+    },
+    {
+      "index": 4,
+      "fileName": "part-004.bin",
+      "path": "parts/part-004.bin",
+      "sizeBytes": 19922944,
+      "sha256": "b2da193e97b9ee84bd03d927167e63c604a921611906a07fd2def9a6e654af6c"
+    },
+    {
+      "index": 5,
+      "fileName": "part-005.bin",
+      "path": "parts/part-005.bin",
+      "sizeBytes": 19503678,
+      "sha256": "e7e739c6f5595e239d3abdb0d6ce94eb02a559da2726f8bc481da2dfcda1aa6d"
+    }
+  ],
+  "audioInventory": {
+    "totalSlotsChecked": 33,
+    "assignedSlots": 28,
+    "emptySlots": 5,
+    "totalAudioBytes": 51747082
+  }
+}
