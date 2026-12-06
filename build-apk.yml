@@ -1,0 +1,87 @@
+name: Build MATH! Player APK
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-apk:
+    name: Reassemble & Build Android APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Make scripts executable
+        run: chmod +x reassemble.sh
+
+      - name: Reassemble & Validate Package Parts
+        run: ./reassemble.sh
+
+      - name: Inspect & Validate Extracted Project
+        run: |
+          echo "=== Verifying Extracted Player Edition Project ==="
+          if [ ! -d "extracted_bundle/android-project" ]; then
+            echo "Error: extracted_bundle/android-project directory is missing!" >&2
+            exit 1
+          fi
+          if [ ! -f "extracted_bundle/android-project/app/src/main/assets/www/index.html" ]; then
+            echo "Error: index.html is missing from www assets!" >&2
+            exit 1
+          fi
+          if [ ! -f "extracted_bundle/android-project/app/src/main/assets/www/audio/manifest.json" ]; then
+            echo "Error: audio/manifest.json is missing from www assets!" >&2
+            exit 1
+          fi
+          echo "All web assets and audio manifests verified."
+
+      - name: Build Android APK with Gradle
+        working-directory: extracted_bundle/android-project
+        run: |
+          echo "=== Building Android APK ==="
+          if [ ! -f "gradlew" ]; then
+            echo "Gradle wrapper missing, generating with Gradle 8.7..."
+            gradle wrapper --gradle-version 8.7 --distribution-type bin
+          fi
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon --stacktrace
+
+      - name: Validate Generated APK
+        run: |
+          APK_FILE="extracted_bundle/android-project/app/build/outputs/apk/debug/app-debug.apk"
+          if [ ! -f "$APK_FILE" ]; then
+            echo "Error: Gradle finished but app-debug.apk was not generated!" >&2
+            exit 1
+          fi
+          FILE_SIZE=$(stat -c%s "$APK_FILE" 2>/dev/null || stat -f%z "$APK_FILE")
+          if [ "$FILE_SIZE" -lt 500000 ]; then
+            echo "Error: Built APK file is suspiciously small ($FILE_SIZE bytes). Aborting." >&2
+            exit 1
+          fi
+          echo "=== APK Successfully Built ==="
+          echo "Path: $APK_FILE"
+          echo "Size: $FILE_SIZE bytes"
+          sha256sum "$APK_FILE"
+
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: MATH-Player-Edition-APK
+          path: extracted_bundle/android-project/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
