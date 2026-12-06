@@ -57,6 +57,43 @@ jobs:
       - name: Reassemble & Validate Package Parts
         run: ./reassemble.sh
 
+      
+      - name: Fix Kotlin Duplicate Class Conflict
+        working-directory: extracted_bundle/android-project
+        shell: bash
+        run: |
+          set -e
+          GRADLE_FILE="app/build.gradle"
+
+          if [ ! -f "$GRADLE_FILE" ]; then
+            echo "Error: app/build.gradle not found!"
+            exit 1
+          fi
+
+          python3 - <<'PY'
+          from pathlib import Path
+
+          path = Path("app/build.gradle")
+          content = path.read_text()
+
+          marker = "configurations.configureEach {"
+          if marker not in content:
+              content = content.replace(
+                  "dependencies {",
+                  """dependencies {
+              configurations.configureEach {
+                  exclude group: 'org.jetbrains.kotlin', module: 'kotlin-stdlib-jdk7'
+                  exclude group: 'org.jetbrains.kotlin', module: 'kotlin-stdlib-jdk8'
+              }
+          """,
+                  1
+              )
+
+          path.write_text(content)
+          print("Kotlin duplicate class fix applied.")
+          PY
+          
+
       - name: Inspect & Validate Extracted Project
         run: |
           echo "=== Verifying Extracted Player Edition Project ==="
